@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Worker Timesheet Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            font-size: 15px;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .worker-list {
+            margin-top: 30px;
+        }
+
+        .worker-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .worker-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .worker-info h3 {
+            color: #212529;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .worker-info p {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .time-entry-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .time-entries {
+            margin-top: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .export-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card h3 {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .amount {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .time-entry-form,
+            .export-section {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .tab {
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚜 Farm Worker Timesheet Tracker</h1>
+            <p>Manage worker hours, rates, and payroll</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('workers')">👥 Workers</button>
+            <button class="tab" onclick="switchTab('timesheet')">⏰ Log Hours</button>
+            <button class="tab" onclick="switchTab('reports')">📊 Reports & Export</button>
+        </div>
+
+        <!-- Workers Tab -->
+        <div id="workers-tab" class="tab-content active">
+            <h2 style="margin-bottom: 20px; color: #212529;">Add New Worker</h2>
+            <div class="form-group">
+                <label>Worker Name</label>
+                <input type="text" id="worker-name" placeholder="Enter worker's full name">
+            </div>
+            <div class="form-group">
+                <label>Hourly Rate ($)</label>
+                <input type="number" id="hourly-rate" step="0.01" placeholder="e.g., 15.50">
+            </div>
+            <button class="btn btn-primary" onclick="addWorker()">➕ Add Worker</button>
+
+            <div style="margin: 40px 0; padding: 30px; background: #f8f9fa; border-radius: 12px; border: 2px dashed #667eea;">
+                <h2 style="margin-bottom: 15px; color: #212529;">📤 Bulk Upload Workers</h2>
+                <p style="color: #6c757d; margin-bottom: 20px; font-size: 14px;">
+                    Upload a CSV file with worker names and hourly rates. Your CSV should have two columns: <strong>Worker Name</strong> and <strong>Hourly Rate</strong> (no header row needed).
+                </p>
+                <p style="color: #6c757d; margin-bottom: 15px; font-size: 13px;">
+                    Example CSV format:<br>
+                    <code style="background: white; padding: 10px; display: block; margin-top: 8px; border-radius: 4px;">
+                        John Smith,15.50<br>
+                        Maria Garcia,17.25<br>
+                        David Johnson,16.00
+                    </code>
+                </p>
+                <input type="file" id="csv-upload" accept=".csv" style="display: none;" onchange="handleCSVUpload(event)">
+                <button class="btn btn-primary" onclick="document.getElementById('csv-upload').click()">📁 Choose CSV File</button>
+                <button class="btn btn-success" onclick="downloadCSVTemplate()" style="margin-left: 10px;">📥 Download Template</button>
+            </div>
+
+            <div class="worker-list" id="worker-list">
+                <h2 style="margin-bottom: 20px; color: #212529;">Current Workers</h2>
+                <div class="loading">Loading workers...</div>
+            </div>
+        </div>
+
+        <!-- Timesheet Tab -->
+        <div id="timesheet-tab" class="tab-content">
+            <h2 style="margin-bottom: 20px; color: #212529;">Log Worker Hours</h2>
+            <div class="time-entry-form">
+                <div class="form-group">
+                    <label>Select Worker</label>
+                    <select id="time-worker">
+                        <option value="">Choose a worker...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="time-date">
+                </div>
+                <div class="form-group">
+                    <label>Hours Worked</label>
+                    <input type="number" id="hours-worked" step="0.5" placeholder="e.g., 8.5">
+                </div>
+                <div class="form-group">
+                    <label>Amount Owed</label>
+                    <input type="number" id="amount-owed" readonly style="background: #e9ecef;">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="logHours()">💾 Log Hours</button>
+
+            <div class="time-entries" id="time-entries">
+                <h2 style="margin-bottom: 20px; color: #212529;">Recent Time Entries</h2>
+                <div class="loading">Loading entries...</div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports-tab" class="tab-content">
+            <h2 style="margin-bottom: 20px; color: #212529;">Generate Report</h2>
+            <div class="export-section">
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="report-start-date">
+                </div>
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="date" id="report-end-date">
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="generateReport()">📥 Generate & Export Report</button>
+
+            <div id="report-summary" style="margin-top: 30px;"></div>
+            <div id="report-data"></div>
+        </div>
+    </div>
+
+    <script>
+        let workers = [];
+        let timeEntries = [];
+
+        // Initialize the app
+        async function init() {
+            await loadWorkers();
+            await loadTimeEntries();
+            updateWorkerList();
+            updateWorkerDropdown();
+            updateTimeEntriesTable();
+            
+            // Set default date to today
+            document.getElementById('time-date').valueAsDate = new Date();
+            
+            // Set default report dates (last 30 days)
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+            document.getElementById('report-end-date').valueAsDate = today;
+            document.getElementById('report-start-date').valueAsDate = thirtyDaysAgo;
+        }
+
+        // Load workers from storage
+        async function loadWorkers() {
+            try {
+                const result = await window.storage.get('farm-workers', true);
+                workers = result ? JSON.parse(result.value) : [];
+            } catch (error) {
+                workers = [];
+            }
+        }
+
+        // Save workers to storage
+        async function saveWorkers() {
+            try {
+                await window.storage.set('farm-workers', JSON.stringify(workers), true);
+            } catch (error) {
+                alert('Error saving workers. Please try again.');
+            }
+        }
+
+        // Load time entries from storage
+        async function loadTimeEntries() {
+            try {
+                const result = await window.storage.get('farm-time-entries', true);
+                timeEntries = result ? JSON.parse(result.value) : [];
+            } catch (error) {
+                timeEntries = [];
+            }
+        }
+
+        // Save time entries to storage
+        async function saveTimeEntries() {
+            try {
+                await window.storage.set('farm-time-entries', JSON.stringify(timeEntries), true);
+            } catch (error) {
+                alert('Error saving time entries. Please try again.');
+            }
+        }
+
+        // Add a new worker
+        async function addWorker() {
+            const name = document.getElementById('worker-name').value.trim();
+            const rate = parseFloat(document.getElementById('hourly-rate').value);
+
+            if (!name || !rate || rate <= 0) {
+                alert('Please enter a valid worker name and hourly rate.');
+                return;
+            }
+
+            const worker = {
+                id: Date.now().toString(),
+                name: name,
+                hourlyRate: rate,
+                createdAt: new Date().toISOString()
+            };
+
+            workers.push(worker);
+            await saveWorkers();
+
+            document.getElementById('worker-name').value = '';
+            document.getElementById('hourly-rate').value = '';
+
+            updateWorkerList();
+            updateWorkerDropdown();
+        }
+
+        // Delete a worker
+        async function deleteWorker(id) {
+            if (!confirm('Are you sure you want to delete this worker? This will not delete their time entries.')) {
+                return;
+            }
+
+            workers = workers.filter(w => w.id !== id);
+            await saveWorkers();
+            updateWorkerList();
+            updateWorkerDropdown();
+        }
+
+        // Update the worker list display
+        function updateWorkerList() {
+            const container = document.getElementById('worker-list');
+            
+            if (workers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <h3>No workers added yet</h3>
+                        <p>Add your first worker to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '<h2 style="margin-bottom: 20px; color: #212529;">Current Workers</h2>';
+            
+            workers.forEach(worker => {
+                const card = document.createElement('div');
+                card.className = 'worker-card';
+                card.innerHTML = `
+                    <div class="worker-info">
+                        <h3>${worker.name}</h3>
+                        <p>Hourly Rate: $${worker.hourlyRate.toFixed(2)}/hour</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteWorker('${worker.id}')">🗑️ Delete</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Update worker dropdown
+        function updateWorkerDropdown() {
+            const select = document.getElementById('time-worker');
+            select.innerHTML = '<option value="">Choose a worker...</option>';
+            
+            workers.forEach(worker => {
+                const option = document.createElement('option');
+                option.value = worker.id;
+                option.textContent = `${worker.name} ($${worker.hourlyRate.toFixed(2)}/hr)`;
+                option.dataset.rate = worker.hourlyRate;
+                select.appendChild(option);
+            });
+        }
+
+        // Calculate amount owed when hours or worker changes
+        document.addEventListener('DOMContentLoaded', () => {
+            const workerSelect = document.getElementById('time-worker');
+            const hoursInput = document.getElementById('hours-worked');
+            const amountInput = document.getElementById('amount-owed');
+
+            function calculateAmount() {
+                const selectedOption = workerSelect.options[workerSelect.selectedIndex];
+                const rate = parseFloat(selectedOption.dataset.rate || 0);
+                const hours = parseFloat(hoursInput.value || 0);
+                const amount = rate * hours;
+                amountInput.value = amount.toFixed(2);
+            }
+
+            workerSelect.addEventListener('change', calculateAmount);
+            hoursInput.addEventListener('input', calculateAmount);
+        });
+
+        // Log hours worked
+        async function logHours() {
+            const workerId = document.getElementById('time-worker').value;
+            const date = document.getElementById('time-date').value;
+            const hours = parseFloat(document.getElementById('hours-worked').value);
+            const amount = parseFloat(document.getElementById('amount-owed').value);
+
+            if (!workerId || !date || !hours || hours <= 0) {
+                alert('Please fill in all fields with valid values.');
+                return;
+            }
+
+            const worker = workers.find(w => w.id === workerId);
+            if (!worker) {
+                alert('Selected worker not found.');
+                return;
+            }
+
+            const entry = {
+                id: Date.now().toString(),
+                workerId: workerId,
+                workerName: worker.name,
+                hourlyRate: worker.hourlyRate,
+                date: date,
+                hours: hours,
+                amountOwed: amount,
+                createdAt: new Date().toISOString()
+            };
+
+            timeEntries.push(entry);
+            await saveTimeEntries();
+
+            // Reset form
+            document.getElementById('time-worker').value = '';
+            document.getElementById('hours-worked').value = '';
+            document.getElementById('amount-owed').value = '';
+
+            updateTimeEntriesTable();
+            alert('Hours logged successfully!');
+        }
+
+        // Delete time entry
+        async function deleteTimeEntry(id) {
+            if (!confirm('Are you sure you want to delete this time entry?')) {
+                return;
+            }
+
+            timeEntries = timeEntries.filter(e => e.id !== id);
+            await saveTimeEntries();
+            updateTimeEntriesTable();
+        }
+
+        // Update time entries table
+        function updateTimeEntriesTable() {
+            const container = document.getElementById('time-entries');
+            
+            if (timeEntries.length === 0) {
+                container.innerHTML = `
+                    <h2 style="margin-bottom: 20px; color: #212529;">Recent Time Entries</h2>
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h3>No time entries yet</h3>
+                        <p>Start logging worker hours to see them here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by date descending
+            const sortedEntries = [...timeEntries].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = `
+                <h2 style="margin-bottom: 20px; color: #212529;">Recent Time Entries</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Worker</th>
+                            <th>Hours</th>
+                            <th>Rate</th>
+                            <th>Amount Owed</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sortedEntries.map(entry => `
+                            <tr>
+                                <td>${new Date(entry.date).toLocaleDateString()}</td>
+                                <td>${entry.workerName}</td>
+                                <td>${entry.hours.toFixed(1)} hrs</td>
+                                <td>$${entry.hourlyRate.toFixed(2)}/hr</td>
+                                <td><strong>$${entry.amountOwed.toFixed(2)}</strong></td>
+                                <td><button class="btn btn-danger" onclick="deleteTimeEntry('${entry.id}')">Delete</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Generate report
+        function generateReport() {
+            const startDate = document.getElementById('report-start-date').value;
+            const endDate = document.getElementById('report-end-date').value;
+
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates.');
+                return;
+            }
+
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+
+            if (start > end) {
+                alert('Start date must be before end date.');
+                return;
+            }
+
+            // Filter entries by date range
+            const filteredEntries = timeEntries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate >= start && entryDate <= end;
+            });
+
+            if (filteredEntries.length === 0) {
+                alert('No time entries found in the selected date range.');
+                return;
+            }
+
+            // Aggregate by worker
+            const workerSummary = {};
+            filteredEntries.forEach(entry => {
+                if (!workerSummary[entry.workerId]) {
+                    workerSummary[entry.workerId] = {
+                        name: entry.workerName,
+                        hourlyRate: entry.hourlyRate,
+                        totalHours: 0,
+                        totalOwed: 0,
+                        entries: []
+                    };
+                }
+                workerSummary[entry.workerId].totalHours += entry.hours;
+                workerSummary[entry.workerId].totalOwed += entry.amountOwed;
+                workerSummary[entry.workerId].entries.push(entry);
+            });
+
+            displayReport(workerSummary, startDate, endDate);
+            exportToCSV(workerSummary, startDate, endDate);
+        }
+
+        // Display report
+        function displayReport(workerSummary, startDate, endDate) {
+            const totalHours = Object.values(workerSummary).reduce((sum, w) => sum + w.totalHours, 0);
+            const totalOwed = Object.values(workerSummary).reduce((sum, w) => sum + w.totalOwed, 0);
+
+            const summaryContainer = document.getElementById('report-summary');
+            summaryContainer.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="summary-card">
+                        <h3>Total Hours</h3>
+                        <div class="amount">${totalHours.toFixed(1)}</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Total Owed</h3>
+                        <div class="amount">$${totalOwed.toFixed(2)}</div>
+                    </div>
+                </div>
+            `;
+
+            const reportContainer = document.getElementById('report-data');
+            reportContainer.innerHTML = `
+                <h2 style="margin: 30px 0 20px; color: #212529;">Worker Summary (${new Date(startDate).toLocaleDateString()} - ${new Date(endDate).toLocaleDateString()})</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Worker Name</th>
+                            <th>Hourly Rate</th>
+                            <th>Total Hours</th>
+                            <th>Total Owed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Object.values(workerSummary).map(worker => `
+                            <tr>
+                                <td><strong>${worker.name}</strong></td>
+                                <td>$${worker.hourlyRate.toFixed(2)}/hr</td>
+                                <td>${worker.totalHours.toFixed(1)} hrs</td>
+                                <td><strong style="color: #28a745;">$${worker.totalOwed.toFixed(2)}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Export to CSV
+        function exportToCSV(workerSummary, startDate, endDate) {
+            let csv = 'Worker Name,Hourly Rate,Total Hours Worked,Total Amount Owed\n';
+            
+            Object.values(workerSummary).forEach(worker => {
+                csv += `"${worker.name}",${worker.hourlyRate.toFixed(2)},${worker.totalHours.toFixed(1)},${worker.totalOwed.toFixed(2)}\n`;
+            });
+
+            // Create download link
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `farm-payroll-${startDate}-to-${endDate}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Download CSV template
+        function downloadCSVTemplate() {
+            const csv = 'Worker Name,Hourly Rate\nJohn Smith,15.50\nMaria Garcia,17.25\nDavid Johnson,16.00';
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'worker-upload-template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Handle CSV upload
+        async function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const text = e.target.result;
+                const lines = text.split('\n').filter(line => line.trim());
+                
+                let addedCount = 0;
+                let skippedCount = 0;
+                const errors = [];
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+
+                    // Skip header row if it exists (check if second column is not a number)
+                    const parts = line.split(',');
+                    if (i === 0 && parts[1] && isNaN(parseFloat(parts[1]))) {
+                        continue;
+                    }
+
+                    if (parts.length < 2) {
+                        errors.push(`Line ${i + 1}: Invalid format (need name and rate)`);
+                        skippedCount++;
+                        continue;
+                    }
+
+                    const name = parts[0].trim().replace(/^["']|["']$/g, '');
+                    const rate = parseFloat(parts[1].trim());
+
+                    if (!name || !rate || rate <= 0) {
+                        errors.push(`Line ${i + 1}: Invalid name or rate for "${name}"`);
+                        skippedCount++;
+                        continue;
+                    }
+
+                    // Check for duplicate names
+                    const duplicate = workers.find(w => w.name.toLowerCase() === name.toLowerCase());
+                    if (duplicate) {
+                        errors.push(`Line ${i + 1}: Worker "${name}" already exists`);
+                        skippedCount++;
+                        continue;
+                    }
+
+                    const worker = {
+                        id: Date.now().toString() + '-' + i,
+                        name: name,
+                        hourlyRate: rate,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    workers.push(worker);
+                    addedCount++;
+                }
+
+                await saveWorkers();
+                updateWorkerList();
+                updateWorkerDropdown();
+
+                // Reset file input
+                event.target.value = '';
+
+                // Show summary
+                let message = `Successfully added ${addedCount} worker(s).`;
+                if (skippedCount > 0) {
+                    message += `\n${skippedCount} row(s) skipped.`;
+                }
+                if (errors.length > 0 && errors.length <= 5) {
+                    message += '\n\nErrors:\n' + errors.join('\n');
+                } else if (errors.length > 5) {
+                    message += '\n\nShowing first 5 errors:\n' + errors.slice(0, 5).join('\n');
+                }
+
+                alert(message);
+            };
+
+            reader.readAsText(file);
+        }
+
+        // Initialize app when page loads
+        init();
+    </script>
+</body>
+</html>
